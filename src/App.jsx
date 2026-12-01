@@ -52,6 +52,9 @@ export default function NoghtehGame() {
 
   return (
     <div className="container">
+      <a className="hub-link" href="https://jkcog.github.io/persian-resources/" dir="ltr">
+        ← Persian Learning Center
+      </a>
       <CategoryToolbar
         streak={streak}
         bestStreak={bestStreak}
