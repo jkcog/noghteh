@@ -28,6 +28,7 @@ export const DOTTED_CODEPOINTS = [
 // join: 'dual' connects both sides, 'right' only to the previous letter.
 // final: the presentation form to use when joined to a preceding letter
 // (only for 'right' joiners; dual letters just get a leading ZWJ).
+// endBase / endBottom: the shape and lower dots to use when nothing follows.
 const letter = (base, top, bottom, extra = {}) => ({
   base,
   top,
@@ -85,8 +86,9 @@ export const LETTERS = {
   ن: letter(BEH, 1, 0, { endBase: 'ں' }),
   و: right('و', 0, 'ﻮ'),
   ه: letter('ه', 0, 0),
-  // Ye: dotless when it is final/isolated, beh body otherwise.
-  ی: letter(BEH, 0, 2, { endBase: 'ى' }),
+  // Ye: beh body with two dots when it joins the next letter. At the end of a
+  // word Persian writes it with no dots at all (the dotted ي is Arabic).
+  ی: letter(BEH, 0, 2, { endBase: 'ى', endBottom: 0 }),
 };
 
 export const getPosition = (prevJoins, nextJoins) => {
@@ -120,16 +122,58 @@ const glyphFor = ({ def, prevJoins, nextJoins, position }) => {
   return `${prevJoins ? ZWJ : ''}${base}${nextJoins ? ZWJ : ''}`;
 };
 
+const dotsFor = ({ def, nextJoins }) => ({
+  top: def.top,
+  bottom: !nextJoins && def.endBottom !== undefined ? def.endBottom : def.bottom,
+});
+
+// ف and ق have separate dotless characters, but the two look identical
+// whenever the letter joins the one after it.
+const skeletonKey = (info) => {
+  const glyph = glyphFor(info);
+  return info.nextJoins ? glyph.replace(LETTERS.ق.base, LETTERS.ف.base) : glyph;
+};
+
+/** Every Persian letter that shares a skeleton with `ch` when joined this way. */
+export const lookalikes = (ch, { prevJoins = false, nextJoins = false } = {}) => {
+  const infoFor = (other) => {
+    const def = LETTERS[other];
+    return {
+      ch: other,
+      def,
+      prevJoins,
+      nextJoins,
+      position: getPosition(prevJoins, nextJoins),
+    };
+  };
+  const key = skeletonKey(infoFor(ch));
+  return Object.keys(LETTERS)
+    .filter((other) => LETTERS[other].join === LETTERS[ch].join)
+    .map(infoFor)
+    .filter((info) => skeletonKey(info) === key)
+    .map((info) => ({ ch: info.ch, ...dotsFor(info) }));
+};
+
+/** The letter a learner has actually made, or null if no letter has those dots. */
+export const readLetter = (letter, dots) =>
+  lookalikes(letter.ch, letter).find(
+    (l) => l.top === dots.top && l.bottom === dots.bottom,
+  )?.ch ?? null;
+
 /** Builds the `letters` array (without ids) for createWord. */
 export const buildLetters = (persian) =>
   analyseWord(persian).map((info) => {
-    const { def, position } = info;
+    const { ch, def, prevJoins, nextJoins, position } = info;
+    const target = dotsFor(info);
     const out = {
+      ch,
+      prevJoins,
+      nextJoins,
       char: glyphFor(info),
-      target: { top: def.top, bottom: def.bottom },
+      target,
       bottomOffset: 0,
     };
-    if (position === 'initial' && def.initialBottomOffset && def.bottom > 0) {
+    if (position === 'initial' && def.initialBottomOffset && target.bottom > 0) {
       out.bottomOffset = def.initialBottomOffset;
     }
     if (def.topOffset) out.topOffset = def.topOffset;
