@@ -7,6 +7,8 @@ import { useDotFamilyIntro } from './hooks/useDotFamilyIntro';
 import { Inventory } from './components/Inventory';
 import { GameInterface } from './components/GameInterface';
 import { CategoryToolbar } from './components/CategoryToolbar';
+import { DotControls } from './components/DotControls';
+import { MistakeNotes } from './components/MistakeNotes';
 import { DotFamilyIntro } from './components/DotFamilyIntro';
 import { LightbulbIcon } from './components/Icons/LightbulbIcon';
 import { SpeakerIcon } from './components/Icons/SpeakerIcon';
@@ -23,6 +25,11 @@ export default function NoghtehGame() {
     handleZoneClick,
     handleRightClick,
     isShaking,
+    mistakes,
+    misses,
+    selectedIndex,
+    selectLetter,
+    clearLetter,
     checkWin,
     showHints,
     toggleHints,
@@ -48,7 +55,7 @@ export default function NoghtehGame() {
     }
   }, [gameState, playSfx]);
 
-  if (!currentWord) return <div>Loading...</div>;
+  const canCheck = dotsRemaining === 0 && gameState === 'playing';
 
   return (
     <div className="container">
@@ -68,8 +75,8 @@ export default function NoghtehGame() {
           Noghteh <span className="fa" lang="fa">نقطه</span>
         </h1>
         <p className="instructions">
-          Place the correct dots on the letters. Left-click to add, right-click
-          to remove.
+          Tap above or below a letter to add its dots, or pick a letter and use
+          the buttons.
         </p>
 
         <div className="target-section">
@@ -142,26 +149,51 @@ export default function NoghtehGame() {
         gameState={gameState}
         isShaking={isShaking}
         showHints={showHints}
+        mistakes={mistakes}
+        clearLetter={clearLetter}
+        selectedIndex={selectedIndex}
+        selectLetter={selectLetter}
+        onCheck={() => {
+          if (gameState === 'won') handleNextWord();
+          else if (canCheck) checkWin();
+        }}
       />
 
-      <div className={`message ${gameState}`}>
+      {gameState !== 'won' && (
+        <DotControls
+          letters={currentWord.letters}
+          boardState={boardState}
+          selectedIndex={selectedIndex}
+          selectLetter={selectLetter}
+          handleZoneClick={handleZoneClick}
+          clearLetter={clearLetter}
+        />
+      )}
+
+      <div className={`message ${gameState}`} role="status">
         {gameState === 'won' ? (
           <>
             <span>!Well done</span>
             <span>آفرین!</span>
           </>
         ) : gameState === 'error' ? (
-          '.Incorrect, try again'
+          <span dir="ltr">Not quite</span>
         ) : (
           ''
         )}
       </div>
 
+      <MistakeNotes
+        word={currentWord}
+        mistakes={mistakes}
+        showAnswer={misses > 1}
+      />
+
       {gameState !== 'won' ? (
         <button
-          className={`btn ${dotsRemaining === 0 ? '' : 'disabled'}`}
+          className={`btn ${canCheck ? '' : 'disabled'}`}
           onClick={checkWin}
-          disabled={dotsRemaining !== 0}
+          disabled={!canCheck}
         >
           Check Word
         </button>

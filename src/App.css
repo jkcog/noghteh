@@ -173,10 +173,33 @@ button:active {
   border-color: var(--good);
 }
 
+.game-board:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (max-width: 768px) {
   .game-board {
-    margin-bottom: 0.2;
-    padding: 40px;
+    padding: 14px 16px;
+  }
+
+  /* Inside the scaled word, so the tap areas always stay within the board. */
+  .word {
+    padding: 14px 0 46px;
+  }
+
+  .header h1 {
+    margin: 12px 0;
+  }
+
+  .header-controls {
+    margin-top: 0.5rem;
   }
 }
 
@@ -207,6 +230,19 @@ button:active {
   .character {
     font-size: 95px;
   }
+}
+
+.letter-container.wrong .character {
+  color: var(--bad);
+}
+
+.letter-container.selected::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 -42px;
+  z-index: -1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
 }
 
 /* --- Click Zones --- */
@@ -326,6 +362,68 @@ button:active {
   opacity: 0.2;
 }
 
+/* --- Selected-letter buttons --- */
+.dot-controls {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.dot-control {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 600 14px/1 var(--sans);
+  white-space: nowrap;
+}
+
+.dot-control.step {
+  padding: 0;
+  font-size: 22px;
+}
+
+@media (max-width: 400px) {
+  .dot-controls {
+    gap: 4px;
+  }
+
+  .dot-control {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+.dot-control:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- What went wrong --- */
+.mistake-notes {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  max-width: 340px;
+  font: 15px/1.6 var(--sans);
+  color: var(--ink);
+  text-align: center;
+}
+
+.note-letter {
+  font: 600 19px/1 var(--fa);
+}
+
 /* --- UI Controls --- */
 .message {
   font: 600 27px/1 var(--display);
@@ -335,6 +433,21 @@ button:active {
   justify-content: center;
   gap: 18px;
   margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .message {
+    margin-bottom: 0.25rem;
+  }
+
+  .message:empty {
+    height: 8px;
+  }
+
+  .inventory {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
 }
 
 .message span:first-child {

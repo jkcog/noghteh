@@ -6,6 +6,9 @@ export const LetterColumn = ({
   boardStateForLetter,
   handleZoneClick,
   handleRightClick,
+  onSelect,
+  isSelected = false,
+  isWrong = false,
   showHints,
 }) => {
   const bottomOffset = letter.bottomOffset || 0;
@@ -14,7 +17,10 @@ export const LetterColumn = ({
   const bottomYOffset = letter.bottomYOffset || 0;
 
   return (
-    <div className="letter-container" style={{ zIndex: 100 - index }}>
+    <div
+      className={`letter-container ${isSelected ? 'selected' : ''} ${isWrong ? 'wrong' : ''}`}
+      style={{ zIndex: 100 - index }}
+    >
       {/* TOP ZONE */}
       <div
         className="dot-zone top-zone"
@@ -36,7 +42,9 @@ export const LetterColumn = ({
         <DotCluster count={boardStateForLetter.top} position="top" />
       </div>
 
-      <div className="character">{letter.char}</div>
+      <div className="character" onClick={onSelect}>
+        {letter.char}
+      </div>
 
       {/* BOTTOM ZONE */}
       <div

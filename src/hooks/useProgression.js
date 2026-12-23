@@ -1,10 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { CATEGORY_CONFIG, DOT_WORDS } from '../wordList';
+import { readObject } from '../storage';
 
 export const useProgression = () => {
-  const [mastery, setMastery] = useState(() => {
-    return JSON.parse(localStorage.getItem('noghteh_mastery') || '{}');
-  });
+  const [mastery, setMastery] = useState(() => readObject('noghteh_mastery'));
 
   useEffect(() => {
     localStorage.setItem('noghteh_mastery', JSON.stringify(mastery));
