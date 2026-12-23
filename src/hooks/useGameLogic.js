@@ -1,56 +1,62 @@
-import { useState, useCallback, useRef, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { useSoundEffects } from './useSoundEffects';
 import { useProgression } from './useProgression';
 import { DOT_WORDS, CATEGORY_CONFIG } from '../wordList';
+import { pickNext, recordAttempt, SPACING } from '../review';
+import { readObject } from '../storage';
+import { addDot, boardFrom, clearLetterDots, removeDot } from '../dotMoves';
+
+const REVIEW_KEY = 'noghteh_review';
+
+const wordsIn = (category) => DOT_WORDS.filter((w) => w.category === category);
+
+const isRight = (letter, dots) =>
+  dots.top === letter.target.top && dots.bottom === letter.target.bottom;
+
+const readCount = (key) => parseInt(localStorage.getItem(key) || '0');
 
 export const useGameLogic = () => {
   const [currentCategory, setCurrentCategory] = useState('Basics');
   const { recordWin, getCategoryStars, isCategoryUnlocked } = useProgression();
 
-  const activeWordList = useMemo(() => {
-    return DOT_WORDS.filter((w) => w.category === currentCategory);
-  }, [currentCategory]);
+  const [reviews, setReviews] = useState(() => readObject(REVIEW_KEY));
+  const recentIdsRef = useRef([]);
 
-  const [currentWordIndex, setCurrentWordIndex] = useState(() =>
-    Math.floor(Math.random() * activeWordList.length),
+  const [currentWord, setCurrentWord] = useState(() =>
+    pickNext(wordsIn('Basics'), reviews, [], Date.now()),
   );
+  const [history, setHistory] = useState([]);
+  const boardState = useMemo(
+    () => boardFrom(currentWord, history),
+    [currentWord, history],
+  );
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const currentWord = activeWordList[currentWordIndex] || activeWordList[0];
-
+  const [gameState, setGameState] = useState('playing');
   const [isShaking, setIsShaking] = useState(false);
   const [showHints, setShowHints] = useState(false);
-  const [gameState, setGameState] = useState('playing');
 
-  const [streak, setStreak] = useState(() => {
-    return parseInt(localStorage.getItem('noghteh_streak') || '0');
-  });
+  // What was wrong at the last check: [{ id, dots }]. Letters that were right
+  // are locked, so fixing one letter can't take dots from another.
+  const [mistakes, setMistakes] = useState([]);
+  const [lockedIds, setLockedIds] = useState([]);
+  const [misses, setMisses] = useState(0);
 
-  const [bestStreak, setBestStreak] = useState(() => {
-    return parseInt(localStorage.getItem('noghteh_best_streak') || '0');
-  });
+  const [streak, setStreak] = useState(() => readCount('noghteh_streak'));
+  const [bestStreak, setBestStreak] = useState(() =>
+    readCount('noghteh_best_streak'),
+  );
+  const [isHardMode, setIsHardMode] = useState(
+    () => localStorage.getItem('noghteh_hard_mode') === 'true',
+  );
 
-  const [isHardMode, setIsHardMode] = useState(() => {
-    return localStorage.getItem('noghteh_hard_mode') === 'true';
-  });
-
-  const [boardState, setBoardState] = useState(() => {
-    const word = activeWordList[currentWordIndex] || activeWordList[0];
-    const initialBoard = {};
-    word.letters.forEach((l) => {
-      initialBoard[l.id] = { top: 0, bottom: 0 };
-    });
-    return initialBoard;
-  });
-
-  const [dotsPlaced, setDotsPlaced] = useState(0);
-  const [history, setHistory] = useState([]);
-
-  const dotsRemaining = currentWord ? currentWord.dotAllowance - dotsPlaced : 0;
   const hintTimerRef = useRef(null);
+  const shakeTimerRef = useRef(null);
   const usedHintRef = useRef(false);
-  const madeMistakeRef = useRef(false);
 
   const playSfx = useSoundEffects();
+
+  const dotsRemaining = currentWord.dotAllowance - history.length;
 
   const toggleHardMode = useCallback(() => {
     setIsHardMode((prev) => {
@@ -60,202 +66,128 @@ export const useGameLogic = () => {
     });
   }, []);
 
-  const loadWord = useCallback(
-    (index) => {
-      const word = activeWordList[index];
-      const initialBoard = {};
-      word.letters.forEach((l) => {
-        initialBoard[l.id] = { top: 0, bottom: 0 };
-      });
+  const startWord = (word) => {
+    clearTimeout(hintTimerRef.current);
+    clearTimeout(shakeTimerRef.current);
+    usedHintRef.current = false;
+    setCurrentWord(word);
+    setHistory([]);
+    setSelectedIndex(0);
+    setGameState('playing');
+    setIsShaking(false);
+    setShowHints(false);
+    setMistakes([]);
+    setLockedIds([]);
+    setMisses(0);
+  };
 
-      usedHintRef.current = false;
-      madeMistakeRef.current = false;
-      setCurrentWordIndex(index);
-      setBoardState(initialBoard);
-      setDotsPlaced(0);
-      setHistory([]);
-      setGameState('playing');
-      setShowHints(false);
-    },
-    [activeWordList],
-  );
+  const startNextWord = (category) => {
+    recentIdsRef.current = [...recentIdsRef.current, currentWord.id].slice(-SPACING);
+    startWord(
+      pickNext(wordsIn(category), reviews, recentIdsRef.current, Date.now()),
+    );
+  };
 
   const switchCategory = (newCategory) => {
     if (newCategory === currentCategory) return;
     if (!isCategoryUnlocked(newCategory)) return;
-
     setCurrentCategory(newCategory);
-
-    const newWords = DOT_WORDS.filter((w) => w.category === newCategory);
-
-    const randomIndex = Math.floor(Math.random() * newWords.length);
-    const newWord = newWords[randomIndex];
-
-    setCurrentWordIndex(randomIndex);
-    setGameState('playing');
-    setDotsPlaced(0);
-    setHistory([]);
-    setShowHints(false);
-
-    const initialBoard = {};
-    newWord.letters.forEach((l) => {
-      initialBoard[l.id] = { top: 0, bottom: 0 };
-    });
-    setBoardState(initialBoard);
-
-    usedHintRef.current = false;
-    madeMistakeRef.current = false;
+    startNextWord(newCategory);
   };
 
-  const handleNextWord = () => {
-    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
-    const nextIndex = Math.floor(Math.random() * activeWordList.length);
-    loadWord(nextIndex);
-  };
+  const handleNextWord = () => startNextWord(currentCategory);
 
   const toggleHints = () => {
-    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
-    usedHintRef.current = true;
-    setShowHints((prev) => {
-      const nextValue = !prev;
-      if (nextValue === true) {
-        hintTimerRef.current = setTimeout(() => setShowHints(false), 4500);
-      }
-      return nextValue;
-    });
+    clearTimeout(hintTimerRef.current);
+    if (gameState !== 'won') usedHintRef.current = true;
+    const nextValue = !showHints;
+    setShowHints(nextValue);
+    if (nextValue) {
+      hintTimerRef.current = setTimeout(() => setShowHints(false), 4500);
+    }
+  };
+
+  const canEdit = (id) => gameState !== 'won' && !lockedIds.includes(id);
+
+  const editBoard = (change) => {
+    setHistory(change);
+    if (gameState === 'error') setGameState('playing');
+    playSfx('pop');
   };
 
   const handleZoneClick = (id, position) => {
-    if (gameState === 'won') return;
-
-    const currentDotsInZone = boardState[id][position];
-    playSfx('pop');
-
-    if (navigator.vibrate) {
-      navigator.vibrate(10);
-    }
-
-    if (currentDotsInZone >= 3) {
-      setBoardState((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], [position]: 0 },
-      }));
-      setDotsPlaced((prev) => prev - currentDotsInZone);
-      setHistory((prev) =>
-        prev.filter((move) => !(move.id === id && move.position === position)),
-      );
-      return;
-    }
-
-    if (dotsRemaining > 0) {
-      setBoardState((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], [position]: currentDotsInZone + 1 },
-      }));
-      setDotsPlaced((prev) => prev + 1);
-      setHistory((prev) => [...prev, { id, position }]);
-    } else {
-      if (history.length === 0) return;
-      const oldestMove = history[0];
-
-      setBoardState((prev) => {
-        const nextState = { ...prev };
-        if (!nextState[oldestMove.id]) return prev;
-
-        const oldZoneCount = nextState[oldestMove.id][oldestMove.position];
-        nextState[oldestMove.id] = {
-          ...nextState[oldestMove.id],
-          [oldestMove.position]: Math.max(0, oldZoneCount - 1),
-        };
-
-        const currentZoneCount = nextState[id][position];
-        nextState[id] = {
-          ...nextState[id],
-          [position]: currentZoneCount + 1,
-        };
-        return nextState;
-      });
-
-      setHistory((prev) => [...prev.slice(1), { id, position }]);
-    }
+    setSelectedIndex(currentWord.letters.findIndex((l) => l.id === id));
+    if (!canEdit(id)) return;
+    if (navigator.vibrate) navigator.vibrate(10);
+    editBoard((moves) =>
+      addDot(
+        moves,
+        { id, position },
+        { allowance: currentWord.dotAllowance, lockedIds },
+      ),
+    );
   };
 
   const handleRightClick = (e, id, position) => {
     e.preventDefault();
-    if (gameState === 'won') return;
+    if (!canEdit(id) || boardState[id][position] === 0) return;
+    editBoard((moves) => removeDot(moves, { id, position }));
+  };
 
-    const currentDots = boardState[id][position];
-    if (currentDots > 0) {
-      playSfx('pop');
+  const clearLetter = (id) => {
+    if (!canEdit(id) || !history.some((m) => m.id === id)) return;
+    editBoard((moves) => clearLetterDots(moves, id));
+  };
 
-      setBoardState((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], [position]: currentDots - 1 },
-      }));
-      setDotsPlaced((d) => d - 1);
-      setHistory((prev) => {
-        const indexToRemove = prev
-          .map((m) => m.id === id && m.position === position)
-          .lastIndexOf(true);
-        if (indexToRemove !== -1) {
-          const newHist = [...prev];
-          newHist.splice(indexToRemove, 1);
-          return newHist;
-        }
-        return prev;
-      });
+  const selectLetter = (index) => {
+    setSelectedIndex(
+      Math.max(0, Math.min(index, currentWord.letters.length - 1)),
+    );
+  };
+
+  const saveStreak = (value) => {
+    setStreak(value);
+    localStorage.setItem('noghteh_streak', value);
+    if (value > bestStreak) {
+      setBestStreak(value);
+      localStorage.setItem('noghteh_best_streak', value);
     }
   };
 
+  const saveAttempt = (clean) => {
+    const next = recordAttempt(reviews, currentWord.id, clean, Date.now());
+    setReviews(next);
+    localStorage.setItem(REVIEW_KEY, JSON.stringify(next));
+  };
+
   const checkWin = () => {
-    let isWin = true;
+    if (gameState !== 'playing') return;
 
-    currentWord.letters.forEach((letter) => {
-      const current = boardState[letter.id];
-      if (
-        current.top !== letter.target.top ||
-        current.bottom !== letter.target.bottom
-      ) {
-        isWin = false;
-      }
-    });
+    const wrong = currentWord.letters.filter(
+      (l) => !isRight(l, boardState[l.id]),
+    );
 
-    if (isWin) {
+    if (wrong.length === 0) {
+      const clean = !usedHintRef.current && misses === 0;
       setGameState('won');
-
-      recordWin(currentWord.id);
-
-      if (!usedHintRef.current && !madeMistakeRef.current) {
-        const newStreak = streak + 1;
-        setStreak(newStreak);
-        localStorage.setItem('noghteh_streak', newStreak);
-        if (newStreak > bestStreak) {
-          setBestStreak(newStreak);
-          localStorage.setItem('noghteh_best_streak', newStreak);
-        }
-      } else {
-        setStreak(0);
-        localStorage.setItem('noghteh_streak', 0);
-      }
-    } else {
-      setGameState('error');
-      madeMistakeRef.current = true;
-      setStreak(0);
-      localStorage.setItem('noghteh_streak', 0);
-      setIsShaking(true);
-      setTimeout(() => setIsShaking(false), 600);
-
-      setTimeout(() => {
-        setGameState('playing');
-        const initial = {};
-        currentWord.letters.forEach((l) => {
-          initial[l.id] = { top: 0, bottom: 0 };
-        });
-        setBoardState(initial);
-        setDotsPlaced(0);
-        setHistory([]);
-      }, 1000);
+      setMistakes([]);
+      saveAttempt(clean);
+      saveStreak(clean ? streak + 1 : 0);
+      if (clean) recordWin(currentWord.id);
+      return;
     }
+
+    setGameState('error');
+    setMisses(misses + 1);
+    setMistakes(wrong.map((l) => ({ id: l.id, dots: boardState[l.id] })));
+    setLockedIds(
+      currentWord.letters.filter((l) => !wrong.includes(l)).map((l) => l.id),
+    );
+    setSelectedIndex(currentWord.letters.indexOf(wrong[0]));
+    saveStreak(0);
+    setIsShaking(true);
+    clearTimeout(shakeTimerRef.current);
+    shakeTimerRef.current = setTimeout(() => setIsShaking(false), 600);
   };
 
   return {
@@ -265,6 +197,11 @@ export const useGameLogic = () => {
     gameState,
     isShaking,
     showHints,
+    mistakes,
+    misses,
+    selectedIndex,
+    selectLetter,
+    clearLetter,
     isHardMode,
     toggleHardMode,
     toggleHints,
