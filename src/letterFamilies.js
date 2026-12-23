@@ -1,4 +1,4 @@
-import { LETTERS } from './letterShaping';
+import { LETTERS, lookalikes } from './letterShaping';
 
 // Groups every letter in LETTERS by its shared dotless base shape, so a
 // family can never drift from the game's own dot data and nothing is
@@ -22,4 +22,30 @@ export const buildFamilies = () => {
   return Array.from(byBase.entries())
     .filter(([, chars]) => chars.length > 1)
     .map(([base, chars]) => ({ base, letters: chars }));
+};
+
+const ZWJ = '\u200d';
+const JOINED = { prevJoins: true, nextJoins: true };
+
+const joinedFamily = (ch, base) => {
+  const letters = lookalikes(ch, JOINED).map((l) => l.ch);
+  return {
+    base: `${ZWJ}${base}${ZWJ}`,
+    letters,
+    shapes: letters.map((l) => `${ZWJ}${l}${ZWJ}`),
+  };
+};
+
+// Letters that only look alike inside a word. ن and ی join ب's family there,
+// and ف and ق become the same loop.
+export const buildJoinedFamilies = () => [
+  { ...joinedFamily('ب', LETTERS.ب.base), kind: 'tooth' },
+  { ...joinedFamily('ف', LETTERS.ف.base), kind: 'loop' },
+];
+
+/** Guide order: each joined family sits next to the standalone one it extends. */
+export const buildGuide = () => {
+  const [tooth, loop] = buildJoinedFamilies();
+  const [first, ...rest] = buildFamilies();
+  return [first, tooth, ...rest, loop];
 };

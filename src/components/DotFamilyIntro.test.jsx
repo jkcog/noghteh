@@ -1,7 +1,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { DotFamilyIntro } from './DotFamilyIntro';
-import { buildFamilies } from '../letterFamilies';
+import {
+  buildFamilies,
+  buildGuide,
+  buildJoinedFamilies,
+} from '../letterFamilies';
 import { LETTERS } from '../letterShaping';
 
 describe('buildFamilies', () => {
@@ -45,6 +49,22 @@ describe('buildFamilies', () => {
   });
 });
 
+describe('buildJoinedFamilies', () => {
+  it('adds ن and ی to the tooth, and pairs ف with ق', () => {
+    expect(buildJoinedFamilies().map((f) => f.letters)).toEqual([
+      ['ب', 'پ', 'ت', 'ث', 'ن', 'ی'],
+      ['ف', 'ق'],
+    ]);
+  });
+
+  it('leaves no dotted letter out of the guide', () => {
+    const covered = new Set(buildGuide().flatMap((f) => f.letters));
+    Object.keys(LETTERS)
+      .filter((ch) => LETTERS[ch].top + LETTERS[ch].bottom > 0)
+      .forEach((ch) => expect(covered, ch).toContain(ch));
+  });
+});
+
 describe('DotFamilyIntro', () => {
   it('opens on a welcome slide that introduces the app, not a letter family', () => {
     render(<DotFamilyIntro onClose={() => {}} />);
@@ -56,19 +76,18 @@ describe('DotFamilyIntro', () => {
   });
 
   it('steps through every letter family exactly once, in order, after the welcome slide', () => {
-    const families = buildFamilies();
+    const families = buildGuide();
     const { container } = render(<DotFamilyIntro onClose={() => {}} />);
 
     families.forEach((family) => {
       fireEvent.click(screen.getByText('Next'));
 
-      expect(screen.getByText('One Shape, Many Letters')).toBeTruthy();
       const base = container.querySelector('.family-base .preview-char').textContent;
       expect(base).toBe(family.base);
       const letters = Array.from(
         container.querySelectorAll('.family-letters .preview-char'),
       ).map((el) => el.textContent);
-      expect(letters).toEqual(family.letters);
+      expect(letters).toEqual(family.shapes ?? family.letters);
     });
 
     // After the last family, "Next" is replaced by "Got it".
@@ -108,7 +127,7 @@ describe('DotFamilyIntro', () => {
     const onClose = vi.fn();
     render(<DotFamilyIntro onClose={onClose} />);
 
-    buildFamilies().forEach(() => fireEvent.click(screen.getByText('Next')));
+    buildGuide().forEach(() => fireEvent.click(screen.getByText('Next')));
     fireEvent.click(screen.getByText('Got it'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -128,5 +147,13 @@ describe('DotFamilyIntro', () => {
 
     fireEvent.click(container.querySelector('.family-intro-card'));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes on Escape', () => {
+    const onClose = vi.fn();
+    render(<DotFamilyIntro onClose={onClose} />);
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
