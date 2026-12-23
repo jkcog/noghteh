@@ -11,6 +11,11 @@ A minimalist, interactive tool for learning the placement of dots (_noghteh_) in
 <br />
 
 
+## Two games
+
+- **Spell a word**: place the dots that spell the word you are given.
+- **Find them all**: one skeleton, several words. Without dots, شیر (lion), سبز (green), سیر (garlic), سپر (shield) and شتر (camel) are identical. Add dots to find every one.
+
 ## Features
 
 - Tap above or below a character's "teeth" to place dots, or pick a letter and use the Dot above, Dot below and Clear buttons.
@@ -42,6 +47,8 @@ React 19, built with Vite, tested with Vitest and React Testing Library. GitHub 
 ## Adding Words
 
 Words live in `src/words.json` as `[id, category, translation, transliteration, persian]`. Skeleton letters are generated automatically from the Persian spelling (see `src/letterShaping.js`).
+
+Sets for Find them all live in `src/wordSets.json`. `words` are the ones to find, and `alsoWords` are other real words with the same skeleton, so the game can say "that's a real word" when a learner makes one. Tests check that every word in a set has the same skeleton.
 
 - `node scripts/letter-coverage.mjs` shows how many words exercise each letter in each form.
 - `node scripts/vowel-audit.mjs` checks that each word's Persian spelling aligns cleanly with its transliteration, and lists any that fail or are ambiguous.
