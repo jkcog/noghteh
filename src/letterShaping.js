@@ -160,26 +160,48 @@ export const readLetter = (letter, dots) =>
     (l) => l.top === dots.top && l.bottom === dots.bottom,
   )?.ch ?? null;
 
+// Small nudges that seat the dots properly on particular shapes.
+const nudgesFor = ({ def, position }, target) => {
+  const out = {};
+  if (position === 'initial' && def.initialBottomOffset && target.bottom > 0) {
+    out.bottomOffset = def.initialBottomOffset;
+  }
+  if (def.topOffset) out.topOffset = def.topOffset;
+  if (def.topYOffset && def.top > 0) out.topYOffset = def.topYOffset;
+  if (def.finalYOffset && position === 'final') {
+    out.bottomYOffset = def.finalYOffset;
+  }
+  return out;
+};
+
 /** Builds the `letters` array (without ids) for createWord. */
 export const buildLetters = (persian) =>
   analyseWord(persian).map((info) => {
-    const { ch, def, prevJoins, nextJoins, position } = info;
+    const { ch, prevJoins, nextJoins } = info;
     const target = dotsFor(info);
-    const out = {
+    return {
       ch,
       prevJoins,
       nextJoins,
       char: glyphFor(info),
       target,
       bottomOffset: 0,
+      ...nudgesFor(info, target),
     };
-    if (position === 'initial' && def.initialBottomOffset && target.bottom > 0) {
-      out.bottomOffset = def.initialBottomOffset;
-    }
-    if (def.topOffset) out.topOffset = def.topOffset;
-    if (def.topYOffset && def.top > 0) out.topYOffset = def.topYOffset;
-    if (def.finalYOffset && position === 'final') {
-      out.bottomYOffset = def.finalYOffset;
-    }
-    return out;
+  });
+
+/** Like buildLetters, but placed for any letter the skeleton could be, with no target. */
+export const buildSkeleton = (persian) =>
+  analyseWord(persian).map((info) => {
+    const { ch, prevJoins, nextJoins } = info;
+    const nudges = lookalikes(ch, info).map((l) =>
+      nudgesFor({ ...info, def: LETTERS[l.ch] }, l),
+    );
+    return {
+      ch,
+      prevJoins,
+      nextJoins,
+      char: skeletonKey(info),
+      ...Object.assign({}, ...nudges),
+    };
   });
