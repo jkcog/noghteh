@@ -15,6 +15,11 @@
   padding: 28px 20px 60px;
 }
 
+/* landmarks for screen readers, no box of their own */
+.flow {
+  display: contents;
+}
+
 .hub-link {
   display: inline-block;
   align-self: center;

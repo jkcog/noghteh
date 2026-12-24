@@ -14,23 +14,27 @@ export default function App() {
 
   return (
     <div className="container">
-      <a className="hub-link" href="https://jkcog.github.io/persian-resources/" dir="ltr">
-        More free Persian tools
-      </a>
-      <nav className="mode-switch" aria-label="Game" dir="ltr">
-        {MODES.map(({ key, label }) => (
-          <button
-            key={key}
-            className={key === mode ? 'active' : ''}
-            aria-pressed={key === mode}
-            onClick={() => setMode(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <header className="flow">
+        <a className="hub-link" href="https://jkcog.github.io/persian-resources/" dir="ltr">
+          More free Persian tools
+        </a>
+        <nav className="mode-switch" aria-label="Game" dir="ltr">
+          {MODES.map(({ key, label }) => (
+            <button
+              key={key}
+              className={key === mode ? 'active' : ''}
+              aria-pressed={key === mode}
+              onClick={() => setMode(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
-      <Game />
+      <main className="flow">
+        <Game />
+      </main>
 
       <footer className="footer">
         <div className="footer-content">
