@@ -124,6 +124,11 @@ export const DotFamilyIntro = ({ onClose }) => {
         </div>
 
         <div className="family-intro-nav">
+          {slide === 0 && (
+            <button className="btn family-intro-back family-intro-skip" onClick={onClose}>
+              Skip
+            </button>
+          )}
           {slide > 0 && (
             <button className="btn btn-restart family-intro-back" onClick={goBack}>
               Back

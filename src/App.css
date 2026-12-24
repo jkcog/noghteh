@@ -684,6 +684,12 @@ button:active {
   gap: 10px;
 }
 
+.btn.family-intro-skip {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
 .family-intro-close,
 .family-intro-next,
 .family-intro-back {

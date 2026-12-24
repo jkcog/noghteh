@@ -157,3 +157,14 @@ describe('DotFamilyIntro', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('skipping the guide', () => {
+  it('can go straight to the game from the first slide', () => {
+    const onClose = vi.fn();
+    render(<DotFamilyIntro onClose={onClose} />);
+    fireEvent.click(screen.getByText('Skip'));
+    expect(onClose).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Next'));
+    expect(screen.queryByText('Skip')).toBeNull();
+  });
+});
