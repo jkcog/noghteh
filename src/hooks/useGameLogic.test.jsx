@@ -282,4 +282,85 @@ describe('useGameLogic', () => {
       expect(result.current.streak).toBe(0);
     });
   });
+
+  describe('After a failed check', () => {
+    // Letter 0 needs one above, letter 1 needs one below.
+    const failOnSecondLetter = () => {
+      const view = renderHook(() => useGameLogic());
+      act(() => view.result.current.handleZoneClick(0, 'top'));
+      act(() => view.result.current.handleZoneClick(1, 'top'));
+      act(() => view.result.current.checkWin());
+      return view;
+    };
+
+    it('reports the wrong letter and leaves the board as it was', () => {
+      const { result } = failOnSecondLetter();
+
+      expect(result.current.mistakes).toEqual([
+        { id: 1, dots: { top: 1, bottom: 0 } },
+      ]);
+      expect(result.current.misses).toBe(1);
+      act(() => vi.runAllTimers());
+      expect(result.current.boardState[0]).toEqual({ top: 1, bottom: 0 });
+      expect(result.current.boardState[1]).toEqual({ top: 1, bottom: 0 });
+    });
+
+    it('never takes dots from a letter that was right', () => {
+      const { result } = failOnSecondLetter();
+
+      act(() => result.current.handleZoneClick(0, 'bottom'));
+      act(() => result.current.handleZoneClick(1, 'bottom'));
+
+      expect(result.current.boardState[0]).toEqual({ top: 1, bottom: 0 });
+      expect(result.current.boardState[1]).toEqual({ top: 0, bottom: 1 });
+    });
+
+    it('gives no star for a win after a mistake', () => {
+      const { result } = failOnSecondLetter();
+
+      act(() => result.current.handleZoneClick(1, 'bottom'));
+      act(() => result.current.checkWin());
+
+      expect(result.current.gameState).toBe('won');
+      expect(mockRecordWin).not.toHaveBeenCalled();
+    });
+
+    it('keeps the new word playable when the category changes straight away', () => {
+      mockIsCategoryUnlocked.mockReturnValue(true);
+      const { result } = failOnSecondLetter();
+
+      act(() => result.current.switchCategory('Food'));
+      act(() => vi.runAllTimers());
+
+      expect(result.current.gameState).toBe('playing');
+      expect(result.current.mistakes).toEqual([]);
+      expect(result.current.boardState).toEqual({ 1: { top: 0, bottom: 0 } });
+      act(() => result.current.handleZoneClick(1, 'bottom'));
+      act(() => result.current.checkWin());
+      expect(result.current.gameState).toBe('won');
+    });
+  });
+
+  it('gives no star when a hint was used', () => {
+    const { result } = renderHook(() => useGameLogic());
+
+    act(() => result.current.toggleHints());
+    act(() => result.current.handleZoneClick(0, 'top'));
+    act(() => result.current.handleZoneClick(1, 'bottom'));
+    act(() => result.current.checkWin());
+
+    expect(result.current.gameState).toBe('won');
+    expect(mockRecordWin).not.toHaveBeenCalled();
+  });
+
+  it('clears every dot on one letter', () => {
+    const { result } = renderHook(() => useGameLogic());
+
+    act(() => result.current.handleZoneClick(0, 'top'));
+    act(() => result.current.handleZoneClick(0, 'bottom'));
+    act(() => result.current.clearLetter(0));
+
+    expect(result.current.boardState[0]).toEqual({ top: 0, bottom: 0 });
+    expect(result.current.dotsRemaining).toBe(2);
+  });
 });

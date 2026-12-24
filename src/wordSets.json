@@ -1,0 +1,174 @@
+[
+  {
+    "id": "ketab",
+    "words": [
+      ["کتاب", "ketāb", "book"],
+      ["کباب", "kabāb", "kebab"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "lab",
+    "words": [
+      ["لب", "lab", "lip"],
+      ["لپ", "lop", "cheek"]
+    ],
+    "alsoWords": ["لت"]
+  },
+  {
+    "id": "zud",
+    "words": [
+      ["زود", "zūd", "early, soon"],
+      ["رود", "rūd", "river"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "naghsh",
+    "words": [
+      ["نقش", "naghsh", "role, pattern"],
+      ["نفس", "nafas", "breath"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "chun",
+    "words": [
+      ["چون", "chon", "because"],
+      ["خون", "khūn", "blood"],
+      ["جون", "jūn", "dear (spoken)"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "cheshm",
+    "words": [
+      ["چشم", "cheshm", "eye"],
+      ["خشم", "khashm", "anger"],
+      ["جسم", "jesm", "body"]
+    ],
+    "alsoWords": ["حشم"]
+  },
+  {
+    "id": "mesl",
+    "words": [
+      ["مثل", "mesl", "like, similar to"],
+      ["میل", "meyl", "desire"],
+      ["مبل", "mobl", "sofa"]
+    ],
+    "alsoWords": ["متل"]
+  },
+  {
+    "id": "nist",
+    "words": [
+      ["نیست", "nīst", "is not"],
+      ["بیست", "bīst", "twenty"],
+      ["پیست", "pīst", "track, ski run"]
+    ],
+    "alsoWords": ["نبست"]
+  },
+  {
+    "id": "biya",
+    "words": [
+      ["بیا", "biyā", "come!"],
+      ["بنا", "banā", "building"],
+      ["نیا", "niyā", "ancestor"]
+    ],
+    "alsoWords": ["بپا", "بتا", "ثنا"]
+  },
+  {
+    "id": "ghabr",
+    "words": [
+      ["قبر", "ghabr", "grave"],
+      ["قیر", "ghīr", "tar"],
+      ["فنر", "fanar", "spring (coil)"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "tazeh",
+    "words": [
+      ["تازه", "tāzeh", "fresh"],
+      ["پاره", "pāreh", "torn"],
+      ["بازه", "bāzeh", "interval"]
+    ],
+    "alsoWords": ["باره"]
+  },
+  {
+    "id": "khabar",
+    "words": [
+      ["خبر", "khabar", "news"],
+      ["چیز", "chīz", "thing"],
+      ["خیر", "kheyr", "goodness; polite no"],
+      ["چتر", "chatr", "umbrella"]
+    ],
+    "alsoWords": ["جبر", "خیز", "جیر"]
+  },
+  {
+    "id": "tars",
+    "words": [
+      ["ترس", "tars", "fear"],
+      ["ترش", "torsh", "sour"],
+      ["برش", "boresh", "slice"],
+      ["پرش", "paresh", "jump"],
+      ["برس", "boros", "brush"]
+    ],
+    "alsoWords": ["پرس"]
+  },
+  {
+    "id": "posht",
+    "words": [
+      ["پشت", "posht", "back"],
+      ["پست", "post", "post, mail"],
+      ["تست", "test", "test"],
+      ["بست", "bast", "closed (he/she)"],
+      ["نشت", "nasht", "leak"]
+    ],
+    "alsoWords": ["نسب", "تشت", "یشت"]
+  },
+  {
+    "id": "takht",
+    "words": [
+      ["تخت", "takht", "bed"],
+      ["بخت", "bakht", "luck"],
+      ["تحت", "taht", "under"],
+      ["بحث", "bahs", "discussion"],
+      ["پخت", "pokht", "cooked (he/she)"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "baz",
+    "words": [
+      ["باز", "bāz", "open"],
+      ["بار", "bār", "load"],
+      ["یار", "yār", "companion"],
+      ["ناز", "nāz", "charm, cuteness"],
+      ["تار", "tār", "tar, a Persian lute"]
+    ],
+    "alsoWords": ["پار", "نار"]
+  },
+  {
+    "id": "shir",
+    "words": [
+      ["شیر", "shīr", "lion, milk"],
+      ["سبز", "sabz", "green"],
+      ["سیر", "sīr", "garlic; full (not hungry)"],
+      ["سپر", "separ", "shield"],
+      ["شتر", "shotor", "camel"]
+    ],
+    "alsoWords": []
+  },
+  {
+    "id": "babr",
+    "words": [
+      ["ببر", "babr", "tiger"],
+      ["تیر", "tīr", "arrow"],
+      ["پیر", "pīr", "old"],
+      ["تیز", "tīz", "sharp"],
+      ["تبر", "tabar", "axe"],
+      ["نیز", "nīz", "also (formal)"]
+    ],
+    "alsoWords": ["بنر", "بپر", "نبر", "نپر", "بپز", "نپز", "نثر", "بنز"]
+  }
+]

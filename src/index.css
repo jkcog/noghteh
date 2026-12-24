@@ -1,89 +1,32 @@
+@import './look.css';
+
+/* Names used in App.css, mapped onto the shared look. */
 :root {
-  --paper: #f6f1e7;
-  --card: #fffdf8;
-  --card2: #f4eee0;
-  --line: #e5dcc6;
-  --line-soft: #ede5d2;
-  --ink: #2c2620;
-  --dim: #6b6354;
-  --accent: #2b8088;
-  --accent-ink: #1f5b61;
-  --good: #4f7a5c;
-  --bad: #b5533c;
-
-  --fa: 'Vazirmatn', 'Noto Naskh Arabic', Tahoma, sans-serif;
-  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --display: 'Fraunces', 'Source Serif 4', Georgia, serif;
-  --sans: -apple-system, 'Segoe UI', system-ui, Roboto, sans-serif;
-
-  --shadow:
-    0 1px 1px rgba(44, 38, 32, 0.04),
-    0 8px 20px -10px rgba(44, 38, 32, 0.16);
-  --radius: 14px;
-
-  font-family: var(--sans);
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light;
-  color: var(--ink);
-  background-color: var(--paper);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --paper: var(--ground);
+  --card: var(--ground);
+  --card2: light-dark(#eeeff1, #232428);
+  --line-soft: var(--line);
+  --dim: var(--quiet);
+  --accent: var(--ink);
+  --accent-ink: var(--ink);
+  --good: var(--link);
+  --bad: var(--neg);
+  --fa: Vazirmatn, Tahoma, sans-serif;
+  --serif: Barlow, 'Arial Narrow', Arial, sans-serif;
+  --display: var(--serif);
+  --sans: var(--serif);
+  --shadow: none;
+  --radius: 0;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-a {
-  font-weight: 500;
-  color: var(--accent);
-  text-decoration: inherit;
-}
-a:hover {
-  color: var(--accent-ink);
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-  background-color: var(--paper);
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 0.5;
-}
+body { min-width: 320px; }
 
 button {
-  border-radius: 10px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink);
   padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: var(--sans);
-  background-color: var(--card);
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
+  font-weight: 600;
+  text-align: center;
 }
-button:hover {
-  background-color: var(--card2);
-  box-shadow: var(--shadow);
-}
-button:focus,
-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+@media (hover: hover) {
+  button:hover:enabled { background: var(--ink); color: var(--ground); }
 }
