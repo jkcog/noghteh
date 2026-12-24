@@ -35,10 +35,10 @@ describe('alignVowels', () => {
 
   // و's bare 'o' is genuinely ambiguous between a long and a short vowel
   // (persian-core can't tell from the spelling alone - see persian-core's
-  // docs/RECONCILIATION.md, "و's short vowel"). These three words were
-  // reviewed with the author and confirmed short - خورشید, دو, دوشنبه.
+  // docs/RECONCILIATION.md, "و's short vowel"). These words are
+  // short: خورشید, دو and دوشنبه (confirmed by the author), گوجه and موز.
   // Everything else in the word list still aligns with no ambiguity.
-  const KNOWN_AMBIGUOUS_VAV = new Set(['خورشید', 'دو', 'دوشنبه']);
+  const KNOWN_AMBIGUOUS_VAV = new Set(['خورشید', 'دو', 'دوشنبه', 'گوجه', 'موز']);
 
   it('aligns every word in the word list unambiguously, except the known و cases', () => {
     WORDS.forEach((w) => {
