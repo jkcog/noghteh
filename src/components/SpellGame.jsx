@@ -168,8 +168,8 @@ export const SpellGame = () => {
       <div className={`message ${gameState}`} role="status">
         {gameState === 'won' ? (
           <>
-            <span>!Well done</span>
-            <span>آفرین!</span>
+            <span dir="ltr">Well done.</span>
+            <span className="fa" lang="fa">آفرین</span>
           </>
         ) : gameState === 'error' ? (
           <span dir="ltr">Not quite</span>
@@ -190,11 +190,11 @@ export const SpellGame = () => {
           onClick={checkWin}
           disabled={!canCheck}
         >
-          Check Word
+          Check
         </button>
       ) : (
         <button className="btn btn-restart" onClick={handleNextWord}>
-          Next Word &rarr;
+          Next word
         </button>
       )}
     </>

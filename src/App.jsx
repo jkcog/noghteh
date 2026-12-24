@@ -15,7 +15,7 @@ export default function App() {
   return (
     <div className="container">
       <a className="hub-link" href="https://jkcog.github.io/persian-resources/" dir="ltr">
-        ← Persian Learning Center
+        More free Persian tools
       </a>
       <nav className="mode-switch" aria-label="Game" dir="ltr">
         {MODES.map(({ key, label }) => (
@@ -34,23 +34,21 @@ export default function App() {
 
       <footer className="footer">
         <div className="footer-content">
-          <span>Created by </span>
           <a
             href="https://github.com/jkcog"
             target="_blank"
             rel="noopener noreferrer"
             className="footer-link"
           >
-            Jack Coggin
+            Made by Jack Coggin
           </a>
-          <span className="separator">•</span>
           <a
             href="https://github.com/jkcog/noghteh"
             target="_blank"
             rel="noopener noreferrer"
             className="footer-link"
           >
-            View Source
+            Source code
           </a>
         </div>
       </footer>

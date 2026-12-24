@@ -34,16 +34,16 @@
   {
     "id": "chun",
     "words": [
-      ["چون", "chūn", "because"],
+      ["چون", "chon", "because"],
       ["خون", "khūn", "blood"],
       ["جون", "jūn", "dear (spoken)"]
     ],
     "alsoWords": []
   },
   {
-    "id": "chashm",
+    "id": "cheshm",
     "words": [
-      ["چشم", "chashm", "eye"],
+      ["چشم", "cheshm", "eye"],
       ["خشم", "khashm", "anger"],
       ["جسم", "jesm", "body"]
     ],

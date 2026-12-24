@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { alignVowels } from 'persian-core';
+import { existsSync, readFileSync } from 'node:fs';
+import { alignVowels, lookup } from 'persian-core';
 import { WORD_SETS, readAttempt } from './wordSets';
 import { analyseWord, buildLetters, buildSkeleton } from './letterShaping';
 
@@ -8,6 +9,26 @@ const dotsFor = (persian) =>
   Object.fromEntries(buildLetters(persian).map((l, i) => [i, l.target]));
 const setOf = (persian) =>
   WORD_SETS.find((s) => s.words.some((w) => w.persian === persian));
+
+describe('every word', () => {
+  const words = JSON.parse(readFileSync('src/words.json', 'utf8')).map(
+    ([id, , , transliteration, persian]) => ({ persian, transliteration, audioId: id }),
+  );
+  const all = [...words, ...WORD_SETS.flatMap((s) => s.words)];
+
+  it('has a recording', () => {
+    const silent = all.filter((w) => !existsSync(`public/audio/${w.audioId}.mp3`));
+    expect(silent.map((w) => w.persian)).toEqual([]);
+  });
+
+  it('is spelled the way persian-core spells it', () => {
+    const wrong = all.filter((w) => {
+      const known = lookup(w.persian).map((e) => e.canonical);
+      return known.length > 0 && !known.includes(w.transliteration.toLowerCase());
+    });
+    expect(wrong.map((w) => `${w.persian} ${w.transliteration}`)).toEqual([]);
+  });
+});
 
 describe('WORD_SETS', () => {
   it('only groups words that really are identical without dots', () => {

@@ -73,15 +73,13 @@ const WordRow = ({ word, isFound, isShown, hasClue, playAudio }) => {
       <span>
         <strong>{word.transliteration}</strong> {word.translation}
       </span>
-      {word.audioId && (
-        <button
-          className="set-word-audio"
-          onClick={() => playAudio(word.audioId)}
-          aria-label={`Listen to ${word.transliteration}`}
-        >
-          <SpeakerIcon />
-        </button>
-      )}
+      <button
+        className="set-word-audio"
+        onClick={() => playAudio(word.audioId)}
+        aria-label={`Listen to ${word.transliteration}`}
+      >
+        <SpeakerIcon />
+      </button>
     </li>
   );
 };

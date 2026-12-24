@@ -1,8 +1,10 @@
 import SET_DATA from './wordSets.json';
 import { buildSkeleton, readLetter } from './letterShaping';
 import { WORDS } from './wordList';
+import { clipName } from './clip';
 
-// Only words that are also in the main list have a recording so far.
+// Words that are also in the main list share its recording. The rest are named
+// after how they sound: public/audio/sets/nafas.mp3.
 const audioIds = new Map(WORDS.map((w) => [w.persian, w.id]));
 
 /** Groups of words that are identical once their dots are removed. */
@@ -14,7 +16,7 @@ export const WORD_SETS = SET_DATA.map(({ id, words, alsoWords }) => ({
     persian,
     transliteration,
     translation,
-    audioId: audioIds.get(persian),
+    audioId: audioIds.get(persian) ?? `sets/${clipName(transliteration)}`,
   })),
   letters: buildSkeleton(words[0][0]).map((l, index) => ({ ...l, id: index })),
 }));
